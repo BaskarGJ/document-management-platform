@@ -5,6 +5,15 @@ from pathlib import Path
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024  # 20 MB
+ALLOWED_EXTENSIONS = {"pdf", "docx", "xlsx"}
+
+
+def allowed_file(filename):
+    return (
+        "." in filename
+        and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+    )
 
 S3_BUCKET = "document-management-platform-baskar-2026"
 AWS_REGION = "ap-south-1"
@@ -56,14 +65,15 @@ def upload():
     if not filename:
         return "Invalid filename", 400
 
-    s3.upload_fileobj(
-        document,
-        S3_BUCKET,
-        filename
-    )
+    if not allowed_file(filename):
+        return "File type not allowed. Upload PDF, DOCX, or XLSX only.", 400
 
-    return "Document uploaded to S3 successfully! <a href='/'>Go back</a>"
-
+    try:
+        s3.upload_fileobj(document, S3_BUCKET, filename)
+        return "Document uploaded to S3 successfully! <a href='/'>Go back</a>"
+    except Exception:
+        app.logger.exception("Document upload failed")
+        return "Document upload failed. Please try again.", 500
 @app.route("/health")
 def health():
     return jsonify(status="healthy")
