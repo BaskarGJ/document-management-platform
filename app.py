@@ -25,7 +25,14 @@ HTML = """
 @app.route("/")
 def home():
     files = [f.name for f in UPLOAD_FOLDER.iterdir() if f.is_file()]
-    return render_template_string(HTML, files=files)
+
+    total_documents = len(files)
+
+    return render_template_string(
+        HTML + "<h3>Total Documents: {{ total }}</h3>",
+        files=files,
+        total=total_documents
+    )
 
 @app.route("/upload", methods=["POST"])
 def upload():
