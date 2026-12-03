@@ -15,8 +15,11 @@ def allowed_file(filename):
         and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
     )
 
-S3_BUCKET = "document-management-platform-baskar-2026"
-AWS_REGION = "ap-south-1"
+S3_BUCKET = os.environ.get(
+    "S3_BUCKET",
+    "document-management-platform-baskar-2026"
+)
+AWS_REGION = os.environ.get("AWS_REGION", "ap-south-1")
 
 s3 = boto3.client("s3", region_name=AWS_REGION)
 
